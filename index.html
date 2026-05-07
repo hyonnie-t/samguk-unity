@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼국의 선택</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #F2EDE4;
+  --bg2: #E8E0D0;
+  --surface: #FDFAF5;
+  --border: #C8B99A;
+  --border2: #DDD0B8;
+  --ink: #1E1208;
+  --ink2: #4A3520;
+  --ink3: #7A6248;
+  --gold: #8B6914;
+  --gold-light: #B8922A;
+  --gold-bg: #FBF4E0;
+
+  --sr: #1A5C2A;
+  --sr-light: #2E8A42;
+  --sr-bg: #EDF7EF;
+  --bj: #1A3D7A;
+  --bj-light: #2B5FBB;
+  --bj-bg: #EEF3FB;
+  --gg: #7A1A1A;
+  --gg-light: #B02A2A;
+  --gg-bg: #FBF0F0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(139,105,20,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(26,92,42,0.04) 0%, transparent 50%);
+}
+
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; align-items: center; }
+
+/* ── 인트로 ── */
+#intro {
+  padding: 3.5rem 1.5rem 5rem;
+  text-align: center;
+  gap: 1.6rem;
+}
+
+.intro-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.intro-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(2.4rem, 8vw, 4.2rem);
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.intro-title em {
+  font-style: normal;
+  color: var(--gold-light);
+}
+
+.intro-sub {
+  font-size: 0.9rem;
+  color: var(--ink3);
+  max-width: 420px;
+  line-height: 2;
+  font-weight: 400;
+}
+
+.divider {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+}
+
+.nation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  max-width: 800px;
+  width: 100%;
+}
+
+.nc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem 1.4rem 1.8rem;
+  cursor: pointer;
+  transition: all 0.28s ease;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.nc::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.nc.sr::before { background: linear-gradient(90deg, var(--sr), var(--sr-light)); }
+.nc.bj::before { background: linear-gradient(90deg, var(--bj), var(--bj-light)); }
+.nc.gg::before { background: linear-gradient(90deg, var(--gg), var(--gg-light)); }
+
+.nc:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.1); }
+.nc:hover::before { opacity: 1; }
+.nc.sr:hover { background: var(--sr-bg); border-color: var(--sr-light); }
+.nc.bj:hover { background: var(--bj-bg); border-color: var(--bj-light); }
+.nc.gg:hover { background: var(--gg-bg); border-color: var(--gg-light); }
+
+.nc-emoji { font-size: 2.6rem; margin-bottom: 0.9rem; display: block; }
+.nc-name {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-bottom: 0.6rem;
+}
+.nc.sr .nc-name { color: var(--sr); }
+.nc.bj .nc-name { color: var(--bj); }
+.nc.gg .nc-name { color: var(--gg); }
+
+.nc-trait {
+  font-size: 0.78rem;
+  color: var(--ink3);
+  line-height: 1.8;
+}
+
+.nc-years {
+  font-size: 0.65rem;
+  color: var(--gold);
+  margin-top: 0.8rem;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+}
+
+/* ── 게임 ── */
+#game {
+  padding: 1.5rem 1rem 4rem;
+  gap: 1rem;
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.g-header {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.g-nation-name {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+
+.g-era {
+  font-size: 0.72rem;
+  color: var(--ink3);
+  margin-top: 0.2rem;
+}
+
+.g-turn-info {
+  text-align: right;
+}
+
+.g-turn-num {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+}
+
+.g-turn-label {
+  font-size: 0.68rem;
+  color: var(--ink3);
+}
+
+/* 진행 바 */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+}
+
+/* 이벤트 카드 */
+.ev-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ev-header {
+  padding: 0.6rem 1.6rem;
+  background: var(--gold-bg);
+  border-bottom: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.ev-tag {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.ev-nation-badge {
+  font-size: 0.62rem;
+  padding: 0.12rem 0.55rem;
+  border-radius: 20px;
+  font-weight: 700;
+  border: 1px solid;
+}
+
+.ev-body {
+  padding: 1.8rem 2rem;
+}
+
+.ev-year {
+  font-size: 0.78rem;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.4rem;
+}
+
+.ev-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  line-height: 1.4;
+}
+
+.ev-desc {
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--ink2);
+  margin-bottom: 1.2rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+}
+
+.ev-q {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 1.2rem;
+}
+
+/* 선택지 */
+.choices { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.choice-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Noto Sans KR', sans-serif;
+  transition: all 0.2s ease;
+  color: var(--ink);
+  position: relative;
+}
+
+.choice-btn:hover {
+  background: var(--gold-bg);
+  border-color: var(--gold-light);
+  transform: translateX(4px);
+}
+
+.choice-btn::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 8px 0 0 8px;
+  background: var(--gold-light);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.choice-btn:hover::before { opacity: 1; }
+
+.choice-lbl {
+  font-size: 0.72rem;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.choice-txt {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* 로그 */
+.log-box {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.4rem;
+}
+
+.log-title {
+  font-size: 0.65rem;
+  color: var(--ink3);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.log-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  max-height: 80px;
+  overflow-y: auto;
+}
+
+.log-item {
+  font-size: 0.72rem;
+  color: var(--ink3);
+  padding: 0.12rem 0;
+  border-bottom: 1px solid var(--border2);
+}
+
+.log-t {
+  color: var(--gold);
+  font-weight: 700;
+  margin-right: 0.4rem;
+}
+
+/* ── 팝업 ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(30,18,8,0.5);
+  backdrop-filter: blur(3px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.overlay.show { display: flex; }
+
+.res-popup {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.22);
+  animation: popIn 0.3s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.92) translateY(8px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.pop-section {
+  margin-bottom: 1.2rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--border2);
+}
+
+.pop-section:last-of-type { border-bottom: none; margin-bottom: 0; }
+
+.pop-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pop-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.7rem;
+}
+
+.pop-text {
+  font-size: 1rem;
+  line-height: 1.95;
+  color: var(--ink2);
+}
+
+.pop-hist {
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: var(--ink3);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+}
+
+/* 교차 배너 */
+.cross-banner {
+  background: linear-gradient(135deg, #1A1A2E, #2D1B4E);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  margin: 0.8rem 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.cross-banner-icon { font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+.cross-banner-text {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+.cross-banner-title {
+  color: #E8C96A;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+/* 다른 나라 */
+.other-nations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.other-nation-row {
+  font-size: 0.92rem;
+  color: var(--ink2);
+  line-height: 1.65;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.other-nation-name {
+  font-weight: 700;
+  flex-shrink: 0;
+  min-width: 3.5rem;
+}
+
+.next-btn {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--ink);
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s;
+  margin-top: 1.4rem;
+}
+
+.next-btn:hover { background: var(--gold); }
+
+/* ── 엔딩 ── */
+#ending {
+  padding: 3rem 1.5rem 5rem;
+  text-align: center;
+  gap: 1.4rem;
+  max-width: 620px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.end-emoji { font-size: 3.5rem; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+.end-nation {
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.end-title {
+  font-family: 'Noto Serif KR', serif;
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.end-desc {
+  font-size: 1rem;
+  line-height: 2;
+  color: var(--ink2);
+  max-width: 480px;
+  text-align: left;
+}
+
+/* 반사실 카드 */
+.counterfactual {
+  width: 100%;
+  background: var(--ink);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+  text-align: left;
+  color: rgba(255,255,255,0.9);
+}
+
+.cf-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-light);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.cf-text {
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: rgba(255,255,255,0.8);
+}
+
+/* 결정적 순간 */
+.decisive-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+  text-align: left;
+}
+
+.dc-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.dc-turns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.dc-turn-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.85rem 1rem;
+  cursor: pointer;
+  text-align: left;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  color: var(--ink2);
+  transition: all 0.2s;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.dc-turn-btn:hover { background: var(--gold-bg); border-color: var(--gold-light); }
+.dc-turn-btn.selected { background: var(--gold-bg); border-color: var(--gold-light); color: var(--ink); font-weight: 700; }
+
+.dc-turn-num {
+  font-size: 0.75rem;
+  color: var(--gold);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dc-confirm-btn {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--gold);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: none;
+}
+
+.dc-confirm-btn.show { display: block; }
+.dc-confirm-btn:hover { background: var(--gold-light); }
+
+/* 결과 비교 */
+.dc-result {
+  display: none;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border2);
+}
+
+.dc-result.show { display: block; }
+
+.dc-result-text {
+  font-size: 0.95rem;
+  line-height: 1.9;
+  color: var(--ink2);
+}
+
+.dc-match { color: var(--sr); font-weight: 700; }
+.dc-diff { color: var(--gold); font-weight: 700; }
+
+/* 토론 카드 */
+.discussion-card {
+  width: 100%;
+  background: var(--gold-bg);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+  text-align: left;
+}
+
+.disc-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+
+.disc-q {
+  font-size: 0.98rem;
+  color: var(--ink2);
+  line-height: 1.9;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--gold-light);
+  margin-bottom: 0.6rem;
+}
+
+.disc-q:last-child { margin-bottom: 0; }
+
+/* 공통 토론 */
+.common-disc {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.4rem 1.6rem;
+  text-align: left;
+}
+
+.restart-btn {
+  padding: 0.85rem 2.5rem;
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  color: var(--ink);
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+
+.restart-btn:hover { background: var(--ink); color: #fff; }
+
+@media (max-width: 600px) {
+  .nation-grid { grid-template-columns: 1fr; }
+  .ev-body { padding: 1.4rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- 인트로 -->
+<div id="intro" class="screen active">
+  <p class="intro-kicker">⚔ 중학교 역사 학습 게임</p>
+  <h1 class="intro-title">삼국의 <em>선택</em></h1>
+  <p class="intro-title" style="font-size:clamp(1rem,3vw,1.6rem);font-weight:400;color:var(--ink3)">통일의 길목에서</p>
+  <div class="divider"></div>
+  <p class="intro-sub">
+    553년, 한강 유역을 둘러싼 세 나라의 선택이 시작됐다.<br>
+    역사는 정해진 길을 걷지 않는다.<br>
+    매 순간의 선택이 다음 순간을 만들었다.<br><br>
+    <strong>7턴 · 7번의 선택 · 직접 역사를 살아봐.</strong>
+  </p>
+  <div class="divider"></div>
+  <p style="font-size:0.78rem;color:var(--ink3);margin-bottom:0.3rem">나라를 선택하세요</p>
+  <div class="nation-grid">
+    <div class="nc sr" onclick="startGame('sr')">
+      <span class="nc-emoji">🌾</span>
+      <div class="nc-name">신라</div>
+      <div class="nc-trait">외교와 내부 결속이 강점.<br>가장 늦게 피어난 나라.</div>
+      <div class="nc-years">553 → 676</div>
+    </div>
+    <div class="nc bj" onclick="startGame('bj')">
+      <span class="nc-emoji">⛵</span>
+      <div class="nc-name">백제</div>
+      <div class="nc-trait">해상 교역 강국.<br>한강에서 사비까지.</div>
+      <div class="nc-years">553 → 663</div>
+    </div>
+    <div class="nc gg" onclick="startGame('gg')">
+      <span class="nc-emoji">🏹</span>
+      <div class="nc-name">고구려</div>
+      <div class="nc-trait">동북아 최강 군사 국가.<br>수·당도 막아낸 나라.</div>
+      <div class="nc-years">553 → 698</div>
+    </div>
+  </div>
+</div>
+
+<!-- 게임 -->
+<div id="game" class="screen">
+  <div class="g-header">
+    <div>
+      <div class="g-nation-name" id="gNation">신라</div>
+      <div class="g-era" id="gEra"></div>
+    </div>
+    <div class="g-turn-info">
+      <span class="g-turn-num" id="gTurn">1 / 7</span>
+      <span class="g-turn-label">역사의 순간</span>
+    </div>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:0%"></div>
+  </div>
+
+  <div class="ev-card">
+    <div class="ev-header">
+      <span class="ev-tag">📜 이번 턴의 상황</span>
+      <span class="ev-nation-badge" id="evBadge"></span>
+    </div>
+    <div class="ev-body">
+      <div class="ev-year" id="evYear"></div>
+      <div class="ev-title" id="evTitle"></div>
+      <div class="ev-desc" id="evDesc"></div>
+      <div class="ev-q" id="evQ">→ 어떻게 결정하겠는가?</div>
+      <div class="choices" id="choices"></div>
+    </div>
+  </div>
+
+  <div class="log-box">
+    <div class="log-title">📋 선택 기록</div>
+    <ul class="log-list" id="logList"></ul>
+  </div>
+</div>
+
+<!-- 엔딩 -->
+<div id="ending" class="screen">
+  <div class="end-emoji" id="endEmoji">🏛</div>
+  <div class="end-nation" id="endNation"></div>
+  <h2 class="end-title" id="endTitle"></h2>
+  <p class="end-desc" id="endDesc"></p>
+
+  <div class="counterfactual">
+    <div class="cf-label">🔮 만약 이 선택이 달랐다면</div>
+    <div class="cf-text" id="cfText"></div>
+  </div>
+
+  <div class="decisive-card">
+    <div class="dc-label">⚡ 가장 결정적인 순간은?</div>
+    <p style="font-size:0.78rem;color:var(--ink3);margin-bottom:0.8rem">내가 선택한 7번의 순간 중, 역사의 흐름을 가장 크게 바꿨다고 생각하는 것은?</p>
+    <div class="dc-turns" id="dcTurns"></div>
+    <button class="dc-confirm-btn" id="dcConfirmBtn" onclick="confirmDecisive()">이 순간을 선택합니다</button>
+    <div class="dc-result" id="dcResult">
+      <div class="dc-result-text" id="dcResultText"></div>
+    </div>
+  </div>
+
+  <div class="discussion-card">
+    <div class="disc-label">🤔 토론 질문</div>
+    <div id="discQuestions"></div>
+  </div>
+
+  <div class="common-disc">
+    <div class="disc-label" style="color:var(--ink3)">💬 모둠 비교 질문</div>
+    <div class="disc-q">세 나라 중 가장 아쉬운 선택을 한 나라는 어디라고 생각하나? 왜?</div>
+    <div class="disc-q">신라의 통일은 필연이었을까, 우연이었을까?</div>
+    <div class="disc-q">역사에서 "결정적인 순간"은 그 순간에 살던 사람들도 알 수 있었을까?</div>
+  </div>
+
+  <button class="restart-btn" onclick="restart()">↩ 다시 선택하기</button>
+</div>
+
+<!-- 결과 팝업 -->
+<div class="overlay" id="overlay">
+  <div class="res-popup">
+    <div class="pop-section">
+      <div class="pop-label">✅ 선택 결과</div>
+      <div class="pop-title" id="popTitle"></div>
+      <div class="pop-text" id="popRes"></div>
+    </div>
+
+    <div class="pop-section">
+      <div class="pop-label">📜 실제 역사에서는</div>
+      <div class="pop-hist" id="popHist"></div>
+    </div>
+
+    <div id="crossBannerArea"></div>
+
+    <div class="pop-section" id="otherNationsSection">
+      <div class="pop-label">🔗 같은 시기 다른 나라에선</div>
+      <div class="other-nations" id="otherNations"></div>
+    </div>
+
+    <button class="next-btn" onclick="nextTurn()">다음 턴으로 →</button>
+  </div>
+</div>
+
+<script>
+// ───────── 데이터 ─────────
+
+const NATIONS = {
+  sr: { name:'신라', emoji:'🌾', color:'var(--sr)', keyTurn: 3 }, // 4턴(index 3) 나당연합
+  bj: { name:'백제', emoji:'⛵', color:'var(--bj)', keyTurn: 4 }, // 5턴(index 4) 성충 경고
+  gg: { name:'고구려', emoji:'🏹', color:'var(--gg)', keyTurn: 3 }  // 4턴(index 3) 김춘추 거절
+};
+
+// 교차 배너 정의
+const CROSS_BANNERS = {
+  '553': {
+    title: '553년 — 세 나라가 같은 순간을 경험했습니다',
+    text: '신라의 배신, 백제의 충격, 고구려의 안도. 이 해 삼국의 운명이 동시에 바뀌었습니다. 다른 나라를 선택한 친구는 이 순간을 어떻게 경험했을까요?'
+  },
+  '642': {
+    title: '642년 — 나당연합의 씨앗이 뿌려진 해',
+    text: '백제의 대야성 함락, 연개소문의 집권, 김춘추의 외교 여정. 이 해의 선택들이 연결되어 삼국 통일의 방향을 결정했습니다.'
+  },
+  '660': {
+    title: '660년 황산벌 — 같은 전투, 다른 시점',
+    text: '관창의 죽음과 계백의 항전. 신라와 백제는 같은 벌판에서 서로 다른 역사를 경험했습니다. 상대 나라를 선택한 친구와 이 장면을 비교해봐요.'
+  },
+  '668': {
+    title: '668년 이후 — 멸망이 끝이 아니었습니다',
+    text: '고구려 유민은 신라와 함께 당을 몰아냈고, 대조영은 발해를 세웠습니다. 신라의 삼국 통일에는 고구려 유민의 선택도 담겨 있습니다.'
+  }
+};
+
+const EVENTS = {
+  sr: [
+    {
+      year: '553년',
+      title: '한강 하류, 동맹을 깰 것인가',
+      desc: '백제 성왕과 함께 고구려를 밀어내고 한강 상류를 되찾았다. 한강 하류는 아직 백제가 차지하고 있다. 한강 하류까지 가지면 중국과 직접 교역할 수 있는 뱃길이 열린다. 하지만 백제는 수십 년 동맹이었다.',
+      choices: [
+        '동맹을 깨고 한강 하류를 빼앗는다. 신라의 이익이 먼저다',
+        '동맹을 유지한다. 한강 하류는 백제 몫으로 인정한다',
+        '한강보다 가야 병합을 서두른다. 낙동강 유역을 먼저 장악한다'
+      ],
+      res: [
+        '한강 전체를 차지했다. 중국과 직접 교역할 수 있는 뱃길이 열렸다. 분노한 백제 성왕이 보복 공격에 나섰지만 554년 관산성에서 전사했다.',
+        '동맹을 유지했다. 신의를 지켰지만 한강 하류 교역로는 백제 몫으로 남았다. 고구려를 견제할 지렛대가 줄었다.',
+        '가야 병합을 서둘렀다. 낙동강 유역의 철기 기술과 인구를 흡수했다. 하지만 한강 교역로는 놓쳤다.'
+      ],
+      hist: '진흥왕은 동맹을 깨고 한강 하류를 차지했다(553). 이 배신이 신라의 삼국 통일 발판이 됐다. 북한산 순수비가 이때 세워졌다.',
+      cross: '553',
+      others: [
+        { nation: '백제', text: '성왕이 배신에 분노했다. 보복 공격을 준비하고 있다.' },
+        { nation: '고구려', text: '두 나라의 갈등을 지켜보며 한숨 돌렸다.' }
+      ]
+    },
+    {
+      year: '642년',
+      title: '대야성 함락, 백제 공세에 어떻게 대응할 것인가',
+      desc: '백제 의자왕이 대야성을 함락시켰다. 성주 김품석과 그의 부인 — 김춘추의 딸 — 이 전사했다. 신라 서쪽 40여 개 성이 백제 손에 넘어갔다. 수도 금성까지 위협받는 상황이다. 어떻게 돌파할 것인가?',
+      choices: [
+        '고구려에 군사 지원을 요청한다. 가장 가까운 강국이다',
+        '내부 군사력을 재정비한다. 외교보다 자력이 먼저다',
+        '왜와 손잡아 백제를 측면에서 압박한다'
+      ],
+      res: [
+        '김춘추가 직접 고구려로 향했다. 연개소문은 한강 반환을 조건으로 내걸었다. 협상은 결렬됐다.',
+        '내부 군사력을 재정비했다. 하지만 백제의 압박이 계속되면서 외교적 돌파구가 필요해졌다.',
+        '왜에 사신을 보냈다. 하지만 왜는 이미 백제와 긴밀한 관계였다. 성과 없이 시간만 지났다.'
+      ],
+      hist: '신라는 고구려에 구원을 요청하기로 했다. 김춘추가 직접 고구려로 향했지만 연개소문에게 거절당했다. 이후 신라는 당을 바라보기 시작했다.',
+      cross: '642',
+      others: [
+        { nation: '백제', text: '의자왕이 대야성 함락으로 절정의 자신감에 차 있다.' },
+        { nation: '고구려', text: '연개소문이 막 권력을 잡았다. 당과의 대결을 준비 중이다.' }
+      ]
+    },
+    {
+      year: '642년',
+      title: '고구려의 요구, 어떻게 할 것인가',
+      desc: '고구려 연개소문이 김춘추를 만났다. 조건이 있었다. "한강 유역은 원래 고구려 땅이었다. 그걸 돌려주면 군사를 보내주겠다." 한강은 신라가 89년 전 백제 동맹을 깨면서 차지한 땅이다. 내줄 수 없다. 협상은 결렬됐다.',
+      choices: [
+        '요구를 거절한다. 한강은 절대 내줄 수 없다. 다른 길을 찾는다',
+        '한강 일부를 조건부로 돌려주는 협상을 시도한다',
+        '일단 약속만 하고 나중에 파기한다'
+      ],
+      res: [
+        '거절했다. 연개소문은 김춘추를 억류했다가 돌려보냈다. 신라는 이제 당을 바라볼 수밖에 없었다.',
+        '일부 반환을 제안했지만 연개소문은 전부를 요구했다. 협상은 결렬됐다.',
+        '약속만 했다. 연개소문은 의심하며 군사를 보내지 않았다. 신라는 아무것도 얻지 못했다.'
+      ],
+      hist: '김춘추는 거절했다. 연개소문은 김춘추를 억류했다가 돌려보냈다. 이 거절이 신라를 당으로 밀어붙였다.',
+      cross: '642',
+      others: [
+        { nation: '고구려', text: '연개소문이 강경 노선을 유지하고 있다. 신라의 요청을 거절했다.' },
+        { nation: '백제', text: '신라가 고구려에서 거절당했다는 걸 모른다. 공세를 계속하고 있다.' }
+      ]
+    },
+    {
+      year: '648년',
+      title: '나당연합 체결, 당과 손잡을 것인가',
+      desc: '김춘추가 당 태종을 만났다. 태종이 제안했다. "우리가 백제와 고구려를 치는 걸 돕겠다. 대신 평양 이남의 땅은 신라가 갖는다." 외세를 끌어들이는 것이다. 당군이 한반도에 발을 들이면 — 그들이 떠나지 않으려 할 수도 있다.',
+      choices: [
+        '동맹을 체결한다. 살아남는 게 먼저다',
+        '조건을 재협상한다. 당군이 한반도에 주둔하지 않는 조건을 요구한다',
+        '거절한다. 외세 없이 우리 힘으로 해결한다'
+      ],
+      res: [
+        '나당연합이 성립됐다. 강력한 동맹을 얻었지만 당의 야심도 함께 들어왔다. 훗날 당과 다시 싸워야 할 수도 있다.',
+        '조건 재협상을 시도했다. 당 태종은 애매하게 동의했다. 하지만 약속이 지켜질지는 알 수 없었다.',
+        '거절했다. 자주성은 지켰지만 백제와 고구려의 협공 속에서 홀로 버텨야 한다.'
+      ],
+      hist: '김춘추는 동맹을 체결했다. 당은 훗날 약속을 어기고 한반도 전체를 지배하려 했다. 신라는 결국 당과도 싸워야 했다.',
+      cross: null,
+      others: [
+        { nation: '백제', text: '신라가 당과 접촉 중이라는 걸 모른다. 왜와의 관계를 강화하고 있다.' },
+        { nation: '고구려', text: '연개소문이 당의 압박을 막아내고 있다. 안시성 승리 직후다.' }
+      ]
+    },
+    {
+      year: '660년',
+      title: '황산벌, 백제 멸망의 현장',
+      desc: '나당 연합군이 백제로 향했다. 백제 결사대가 황산벌을 막고 있다. 신라군이 먼저 도착했다. 당군이 오기 전에 황산벌을 돌파해야 한다. 결사대는 작지만 필사적이다.',
+      choices: [
+        '정면 돌파한다. 희생이 크더라도 빨리 뚫는다',
+        '당군을 기다렸다가 협공한다',
+        '결사대 지휘관에게 항복을 권유한다'
+      ],
+      res: [
+        '화랑 관창이 적진에 뛰어들었다가 전사했다. 그 죽음이 신라군의 사기를 끌어올렸다. 황산벌을 돌파했고 당군과 합류해 사비성을 함락시켰다.',
+        '당군을 기다렸다. 안전하게 협공에 성공했지만 당의 역할이 커졌다. 전후 협상에서 불리해질 수 있다.',
+        '항복을 권유했지만 결사대는 거절했다. 시간만 지체됐다. 당군이 먼저 도착해 주도권을 가져갔다.'
+      ],
+      hist: '화랑 관창의 죽음이 신라군을 분기시켰다. 황산벌 전투 승리 후 사비성이 함락됐다. 660년 백제 멸망.',
+      cross: '660',
+      others: [
+        { nation: '백제', text: '계백이 네 번을 막아냈지만 결국 전사했다. 사비성이 함락됐다.' },
+        { nation: '고구려', text: '백제가 무너지면 다음은 자신이라는 걸 알고 있다.' }
+      ]
+    },
+    {
+      year: '668년',
+      title: '고구려 멸망 이후, 당을 어떻게 다룰 것인가',
+      desc: '고구려가 멸망했다. 당은 약속을 어겼다. 백제 땅에 웅진도독부, 고구려 땅에 안동도호부를 설치하더니 신라 땅에도 계림도독부를 만들었다. 신라 왕을 계림도독이라 부른다. 한반도 전체를 당의 영토로 삼으려는 것이다.',
+      choices: [
+        '당에 정면으로 맞선다. 군사적 충돌을 준비한다',
+        '외교로 시간을 번다. 내부를 다지면서 기회를 기다린다',
+        '고구려·백제 부흥운동 세력과 손잡는다. 함께 당에 대항한다'
+      ],
+      res: [
+        '당과의 전면전을 준비했다. 위험하지만 자주성 회복의 유일한 길이다.',
+        '외교로 시간을 벌었다. 내부를 다졌다. 하지만 당의 지배가 굳어질 위험이 있다.',
+        '고구려 부흥세력과 연합했다. 명분도 있고 전력도 보강됐다. 당에 함께 맞선다.'
+      ],
+      hist: '신라는 고구려 부흥세력과 연합하고 군사적으로 당에 맞섰다. 매소성·기벌포 전투를 준비했다.',
+      cross: '668',
+      others: [
+        { nation: '백제 부흥군', text: '이미 무너졌다. 663년 백강 전투에서 왜 지원군과 함께 패배했다.' },
+        { nation: '고구려 부흥군', text: '한성, 오골성 등지에서 저항 중이다.' }
+      ]
+    },
+    {
+      year: '676년',
+      title: '매소성·기벌포, 당을 몰아낼 것인가',
+      desc: '신라가 당군과 전면전을 시작했다. 매소성에서 당의 대군을 막아냈다. 기벌포에서는 수군으로 당의 함대를 격파했다. 당이 안동도호부를 요동으로 후퇴시켰다. 이제 협상 테이블이 열렸다.',
+      choices: [
+        '끝까지 밀어붙인다. 대동강 이남을 완전히 확보한다',
+        '당과 타협한다. 대동강 이북까지 요구한다',
+        '당의 철수를 확인하고 즉시 내부 통합에 집중한다'
+      ],
+      res: [
+        '대동강 이남을 확보하고 당과 타협했다. 고구려 옛 땅 일부는 당에 남겼다. 실질적 통일을 이루었다.',
+        '대동강 이북까지 요구했다. 당과의 협상이 길어졌다. 전쟁이 계속될 수 있다.',
+        '당의 철수를 확인하고 내부 통합에 집중했다. 현실적인 선택이었다.'
+      ],
+      hist: '신라는 대동강 이남을 확보하고 당과 타협했다. 이 경계가 오늘날까지 이어지는 한반도 역사의 출발점이 됐다.',
+      cross: null,
+      others: [
+        { nation: '고구려 부흥운동', text: '당의 후퇴와 함께 사실상 소멸했다.' },
+        { nation: '백제 유민', text: '신라에 흡수되거나 일본으로 건너갔다.' }
+      ]
+    }
+  ],
+
+  bj: [
+    {
+      year: '553년',
+      title: '한강을 빼앗겼다, 어떻게 대응할 것인가',
+      desc: '신라 진흥왕이 동맹을 깼다. 함께 고구려를 밀어내고 한강을 되찾았는데, 신라가 한강 하류까지 차지해버렸다. 성왕이 분노했다. 수십 년 동맹이 하루아침에 무너졌다. 지금 당장 보복 공격에 나설 수도 있고, 냉정하게 상황을 재정비할 수도 있다.',
+      choices: [
+        '즉각 보복 공격에 나선다. 신라를 응징해야 한다',
+        '고구려와 손잡는다. 신라를 남북에서 압박한다',
+        '분노를 참고 내부를 재정비한다. 때를 기다린다'
+      ],
+      res: [
+        '보복 공격에 나섰다. 554년 관산성 전투에서 신라군에 기습당해 성왕이 전사했다. 백제는 왕을 잃고 큰 타격을 입었다.',
+        '고구려에 손을 내밀었다. 하지만 고구려는 자국 이익을 먼저 생각했다. 동맹이 쉽게 이루어지지 않았다.',
+        '분노를 참고 내부를 재정비했다. 귀족들의 반발이 컸지만 나라의 기반을 다졌다.'
+      ],
+      hist: '성왕은 보복 공격에 나섰다. 554년 관산성 전투에서 신라군에 기습당해 전사했다. 백제는 왕을 잃고 큰 타격을 입었다.',
+      cross: '553',
+      others: [
+        { nation: '신라', text: '관산성에서 성왕을 전사시켰다. 한강을 완전히 확보했다.' },
+        { nation: '고구려', text: '두 나라의 소모전을 지켜보며 남쪽 압박이 줄었다.' }
+      ]
+    },
+    {
+      year: '600년대 초',
+      title: '무왕의 재기, 중흥의 마지막 기회',
+      desc: '성왕이 관산성에서 전사한 뒤 백제는 흔들렸다. 귀족들의 권력 다툼이 심해졌고 왕권이 약해졌다. 무왕이 즉위했다. 익산에 미륵사를 짓고 수도를 옮기려 했다. 귀족 세력의 근거지인 사비를 벗어나 왕권을 다시 세우려는 시도였다.',
+      choices: [
+        '익산으로 천도한다. 귀족 세력을 약화시키고 왕권을 회복한다',
+        '천도 대신 미륵사 창건으로 왕권의 권위만 높인다. 귀족과 타협한다',
+        '천도보다 신라 공격이 먼저다. 고구려·수 전쟁의 틈을 노린다'
+      ],
+      res: [
+        '익산 천도를 시도했다. 귀족들의 저항이 거셌다. 완전한 천도는 이루지 못했지만 왕권 의지를 보였다.',
+        '미륵사를 창건했다. 왕권의 상징을 세웠다. 귀족들과 타협했지만 근본 문제는 해결되지 않았다.',
+        '신라를 공격했다. 소백산맥 방면으로 압박을 가했다. 하지만 수나라 전쟁이 길어지며 기회가 줄었다.'
+      ],
+      hist: '무왕은 익산 천도를 완전히 이루지 못했다. 귀족들의 저항이 컸다. 미륵사는 지어졌지만 수도는 사비에 머물렀다. 왕권 강화가 미완으로 끝난 채 의자왕에게 넘겨졌다.',
+      cross: null,
+      others: [
+        { nation: '고구려', text: '수나라 100만 대군을 살수에서 막아냈다(612). 백제가 중립을 지킨 덕에 홀로 싸우지 않아도 됐다.' },
+        { nation: '신라', text: '고구려·백제 양쪽의 압박을 받으며 버티고 있다.' }
+      ]
+    },
+    {
+      year: '641년',
+      title: '의자왕 즉위, 신라를 어떻게 압박할 것인가',
+      desc: '의자왕이 즉위했다. 해동증자라 불릴 만큼 덕망이 높았다. 즉위 초 귀족 세력을 누르고 왕권을 강화했다. 이제 신라를 압박할 기회다. 고구려 연개소문도 막 권력을 잡았다. 신라는 남북으로 압박받는 상황이다.',
+      choices: [
+        '고구려와 연합해 신라를 남북에서 동시에 압박한다',
+        '단독으로 신라 서쪽을 공격한다. 빠르게 영토를 넓힌다',
+        '왜와의 관계를 강화한다. 외교 기반을 다진 뒤 공세에 나선다'
+      ],
+      res: [
+        '고구려와 연합했다. 신라가 양쪽에서 압박을 받았다. 그러나 고구려도 자국 이익을 먼저 생각했다.',
+        '단독으로 신라 서쪽을 공격했다. 642년 대야성을 함락시키며 40여 개 성을 차지했다.',
+        '왜와의 관계를 강화했다. 외교 기반을 다졌다. 하지만 신라 공세는 나중으로 미뤄졌다.'
+      ],
+      hist: '의자왕은 즉위 직후부터 신라를 공격했다. 642년 대야성을 함락시키며 신라 서쪽 40여 개 성을 차지했다.',
+      cross: null,
+      others: [
+        { nation: '신라', text: '백제의 공세에 위기감이 고조되고 있다.' },
+        { nation: '고구려', text: '연개소문이 쿠데타로 권력을 잡았다. 대외 강경 노선을 선포했다.' }
+      ]
+    },
+    {
+      year: '642년',
+      title: '대야성 함락, 너무 이겼다',
+      desc: '대야성을 함락시켰다. 신라 서쪽이 무너졌다. 신라 왕실은 충격에 빠졌다. 그런데 이 승리가 예상치 못한 결과를 낳고 있다. 분노한 신라가 외부에 구원을 요청하기 시작했다. 백제의 팽창이 오히려 신라를 당으로 밀어붙이고 있다.',
+      choices: [
+        '계속 밀어붙인다. 신라가 외교를 완성하기 전에 끝낸다',
+        '공세를 멈추고 신라와 협상한다. 적당한 선에서 타협한다',
+        '왜와의 군사 동맹을 강화한다. 당이 개입하면 함께 막는다'
+      ],
+      res: [
+        '계속 밀어붙였다. 신라는 더욱 절박해졌다. 결국 신라는 당으로 향했다.',
+        '공세를 멈추고 협상했다. 영토 일부를 유지했지만 신라가 당과 접촉할 시간을 줬다.',
+        '왜와 군사 동맹을 강화했다. 하지만 당의 해군력 앞에 왜의 지원은 역부족이었다.'
+      ],
+      hist: '의자왕은 공세를 계속했다. 신라는 고구려에 구원을 요청했다가 거절당하고, 결국 당으로 향했다. 대야성 함락이 나당연합의 직접적 원인이 됐다.',
+      cross: '642',
+      others: [
+        { nation: '신라', text: '김춘추가 고구려로 향했다. 하지만 연개소문에게 거절당했다.' },
+        { nation: '고구려', text: '연개소문이 당의 침입을 막아내고 있다. 신라까지 신경 쓸 여유가 없다.' }
+      ]
+    },
+    {
+      year: '656년',
+      title: '성충의 경고, 들을 것인가',
+      desc: '의자왕이 즉위한 지 15년이 지났다. 초기의 강력한 개혁 군주는 어느새 측근 중심 정치로 변해 있다. 좌평 성충이 직언을 올렸다. "머지않아 전쟁이 있을 것입니다. 육로는 탄현을, 수로는 기벌포를 반드시 지켜야 합니다. 그 길목을 내주면 나라를 잃습니다."',
+      choices: [
+        '성충의 말을 듣는다. 탄현과 기벌포 방어를 준비한다',
+        '성충을 옥에 가둔다. 왕의 판단에 간섭하는 건 용납 못 한다',
+        '성충의 말을 듣되 귀족들의 반발로 실행하지 못한다'
+      ],
+      res: [
+        '탄현과 기벌포 방어를 준비했다. 훗날 나당연합군이 쳐들어왔을 때 이 방어선이 핵심이 됐을 것이다.',
+        '성충을 옥에 가뒀다. 656년 성충은 옥중에서 죽었다. 마지막까지 같은 말을 남겼다. "탄현과 기벌포를 지키십시오."',
+        '말은 들었지만 귀족들이 반발했다. 실행하지 못했다. 알면서도 막지 못한 것이다.'
+      ],
+      hist: '의자왕은 성충을 옥에 가뒀다. 성충은 656년 옥중에서 죽었다. 660년 유배 중이던 흥수도 똑같은 말을 했지만 신하들은 거부했다. 그 사이 나당연합군은 이미 탄현과 기벌포를 지나 있었다.',
+      cross: null,
+      others: [
+        { nation: '신라', text: '나당연합 체결 후 8년이 지났다. 조용히 공격을 준비하고 있다.' },
+        { nation: '고구려', text: '연개소문이 아직 권력을 쥐고 있다. 당의 압박을 막아내고 있다.' }
+      ]
+    },
+    {
+      year: '660년',
+      title: '황산벌, 계백의 선택',
+      desc: '나당 연합군이 쳐들어왔다. 당의 13만 대군이 서해를 건너오고, 신라 5만이 육로로 올라오고 있다. 수도 사비성을 지킬 병력이 부족하다. 계백이 5천 결사대를 이끌고 황산벌로 나가겠다고 한다.',
+      choices: [
+        '계백의 결사대를 황산벌에 보낸다. 신라군을 최대한 지연시킨다',
+        '사비성 방어에 집중한다. 결사대 대신 성벽을 지킨다',
+        '왜의 구원군을 기다린다. 시간을 버는 것이 먼저다'
+      ],
+      res: [
+        '계백의 결사대가 황산벌로 향했다. 네 번을 막아냈다. 하지만 결국 전사했다. 신라군은 당군과 합류해 사비성을 함락시켰다.',
+        '사비성 방어에 집중했다. 하지만 당군이 기벌포로 상륙했다. 앞뒤로 협공당했다.',
+        '왜의 구원군을 기다렸다. 하지만 왜군은 늦었다. 사비성이 먼저 함락됐다.'
+      ],
+      hist: '계백은 황산벌에서 신라군을 네 번 막아냈다. 하지만 결국 전사했다. 신라군은 당군과 합류해 사비성을 함락시켰다.',
+      cross: '660',
+      others: [
+        { nation: '신라', text: '황산벌에서 화랑 관창이 전사했다. 그 죽음이 신라군의 사기를 끌어올렸다.' },
+        { nation: '고구려', text: '백제가 무너지면 다음은 자신이라는 걸 알고 있다. 하지만 당장 도울 여력이 없다.' }
+      ]
+    },
+    {
+      year: '660~663년',
+      title: '멸망 이후, 부흥운동을 일으킬 것인가',
+      desc: '사비성이 함락됐다. 의자왕이 당으로 끌려갔다. 지방 곳곳에서 저항이 시작됐다. 복신과 도침이 주류성을 거점으로 부흥운동을 일으켰다. 왜에 볼모로 가 있던 왕자 부여풍을 데려와 왕으로 세웠다. 당과 신라를 몰아낼 수 있을까.',
+      choices: [
+        '부흥운동에 합류한다. 왜의 지원군과 함께 당·신라에 맞선다',
+        '당에 협력한다. 살아남는 것이 먼저다',
+        '신라와 협상한다. 당의 지배보다 신라와의 공존을 택한다'
+      ],
+      res: [
+        '부흥운동에 합류했다. 왜의 지원군이 왔지만 663년 백강 전투에서 나당 연합군에 대패했다. 부흥운동은 내분까지 겹쳐 무너졌다.',
+        '당에 협력했다. 살아남았지만 백제라는 나라는 사라졌다. 웅진도독부의 지배를 받았다.',
+        '신라와 협상했다. 일부 유민이 신라에 흡수됐다. 백제의 문화는 신라로 이어졌다.'
+      ],
+      hist: '부흥운동은 내분으로 무너졌다. 복신이 도침을 죽이고, 부여풍이 복신을 죽였다. 663년 백강 전투에서 왜 지원군이 대패하면서 부흥운동은 완전히 끝났다.',
+      cross: null,
+      others: [
+        { nation: '신라', text: '백제 부흥군을 진압하면서 동시에 고구려 공격을 준비하고 있다.' },
+        { nation: '고구려', text: '백제 멸망 이후 홀로 당·신라를 상대하게 됐다.' }
+      ]
+    }
+  ],
+
+  gg: [
+    {
+      year: '553년',
+      title: '한강을 빼앗겼다, 어떻게 대응할 것인가',
+      desc: '신라 진흥왕이 백제와 함께 한강 상류를 되찾더니, 이번엔 백제마저 배신하고 한강 하류까지 차지했다. 고구려 입장에서 한강은 원래 우리 땅이었다. 이제 신라가 한강 전체를 쥐고 중국과 직접 교역한다. 남쪽 두 나라가 손잡을 가능성도 있다.',
+      choices: [
+        '신라를 즉각 공격한다. 한강을 되찾는다',
+        '백제와 손잡는다. 신라를 남북에서 협공한다',
+        '남쪽은 잠시 내버려둔다. 북방 안정이 먼저다'
+      ],
+      res: [
+        '신라를 공격했다. 치열한 전투가 벌어졌다. 하지만 신라의 저항이 강하고 백제와의 관계도 복잡했다.',
+        '백제와 연합했다. 신라를 남북에서 압박했다. 하지만 백제도 자국 이익을 먼저 생각했다.',
+        '북방 안정에 집중했다. 남쪽 압박은 줄었지만 한강은 신라 손에 남았다.'
+      ],
+      hist: '고구려는 신라·백제 양쪽을 압박했다. 하지만 한강을 되찾지 못했다. 이후 수나라의 위협이 커지면서 남쪽에 집중할 여력이 줄었다.',
+      cross: '553',
+      others: [
+        { nation: '신라', text: '관산성에서 백제 성왕을 전사시켰다. 한강을 완전히 확보했다.' },
+        { nation: '백제', text: '성왕이 전사했다. 나제 동맹이 완전히 깨졌다.' }
+      ]
+    },
+    {
+      year: '612년',
+      title: '수나라의 침입, 막아낼 것인가',
+      desc: '수 양제가 113만 대군을 이끌고 쳐들어왔다. 요동성을 몇 달째 포위하고 있다. 별동대 30만이 평양을 직접 노리고 있다. 을지문덕이 계략을 쓰자고 한다. 거짓으로 후퇴하며 적을 깊숙이 끌어들인 뒤, 살수에서 치는 것이다.',
+      choices: [
+        '을지문덕의 계략대로 한다. 살수까지 끌어들여 섬멸한다',
+        '요동성 방어에 집중한다. 평양까지 오지 못하게 막는다',
+        '수나라와 협상한다. 조공을 바치고 전쟁을 끝낸다'
+      ],
+      res: [
+        '살수에서 수나라 별동대를 궤멸시켰다. 30만 중 살아 돌아간 자는 2,700명이었다. 수나라는 이후 국력을 소진하고 멸망했다.',
+        '요동성 방어에 집중했다. 평양을 지켰지만 수나라는 계속 침입을 반복했다.',
+        '수나라와 협상했다. 당장의 전쟁은 피했지만 수나라의 야심은 사라지지 않았다.'
+      ],
+      hist: '을지문덕은 수나라 별동대를 살수까지 유인해 궤멸시켰다. 30만 중 살아 돌아간 자는 2,700명이었다. 수나라는 이후 국력을 소진하고 멸망했다.',
+      cross: null,
+      others: [
+        { nation: '백제', text: '무왕이 수나라 편에 서겠다고 약속했지만 실제로는 출병하지 않았다.' },
+        { nation: '신라', text: '수나라에 사신을 보내 고구려 협공을 제안하는 외교를 구사했다.' }
+      ]
+    },
+    {
+      year: '641년',
+      title: '연개소문 집권, 당과 타협할 것인가',
+      desc: '연개소문이 쿠데타로 권력을 잡았다. 영류왕을 죽이고 보장왕을 세웠다. 당 태종이 압박해오고 있다. 연개소문은 강경 대외 노선을 선포하려 한다. 당과 타협할 마지막 기회일 수 있다.',
+      choices: [
+        '당과 정면으로 맞선다. 절대 굴복하지 않는다',
+        '당에 조공을 바치되 내정은 지킨다. 실리를 택한다',
+        '신라·백제와 관계를 개선한다. 남쪽 위협을 줄이고 당에 집중한다'
+      ],
+      res: [
+        '당과 정면으로 맞섰다. 645년 당 태종이 직접 쳐들어왔다. 하지만 고구려는 막아냈다.',
+        '당에 조공을 바치며 실리를 택했다. 당의 압박이 줄었다. 하지만 연개소문의 권위가 흔들렸다.',
+        '신라·백제와 관계 개선을 시도했다. 하지만 복잡한 이해관계로 쉽게 이루어지지 않았다.'
+      ],
+      hist: '연개소문은 당과의 타협을 거부했다. 이듬해 백제 의자왕이 신라 대야성을 함락시켰다. 신라는 고구려에 구원을 요청했지만 연개소문은 한강 반환을 조건으로 내걸어 거절했다.',
+      cross: null,
+      others: [
+        { nation: '백제', text: '의자왕이 즉위했다. 신라 공세를 준비하고 있다.' },
+        { nation: '신라', text: '대야성 함락으로 위기에 몰렸다. 고구려에 도움을 요청할 것이다.' }
+      ]
+    },
+    {
+      year: '642년',
+      title: '김춘추가 왔다, 신라의 요청을 어떻게 다룰 것인가',
+      desc: '신라 김춘추가 직접 찾아왔다. 백제의 공세를 막아달라는 것이다. 연개소문에게는 조건이 있다. "한강 유역은 원래 고구려 땅이었다. 돌려주면 군사를 보내주겠다." 한강을 돌려받을 기회다. 하지만 신라가 이 조건을 거절하면 당으로 향할 것이다.',
+      choices: [
+        '한강 반환을 조건으로 내건다. 돌려주지 않으면 돕지 않는다',
+        '조건 없이 군사 지원을 약속한다. 신라를 당 대신 고구려에 묶어둔다',
+        '거절하되 한강 조건은 내걸지 않는다. 신라를 적으로 만들지는 않는다'
+      ],
+      res: [
+        '한강 반환을 요구했다. 김춘추는 거절했다. 연개소문은 김춘추를 억류했다가 돌려보냈다. 신라는 당으로 향했다.',
+        '조건 없이 군사를 보내기로 했다. 신라가 당 대신 고구려에 의존하게 됐다. 나당연합의 싹이 잘렸다.',
+        '거절했지만 조건은 내걸지 않았다. 신라와 적이 되지는 않았다. 하지만 신라는 결국 당으로 향했다.'
+      ],
+      hist: '연개소문은 한강 반환을 요구했다. 김춘추는 거절했다. 이 거절이 신라를 당으로 밀어붙였다. 나당연합의 씨앗이 여기서 뿌려졌다.',
+      cross: '642',
+      others: [
+        { nation: '신라', text: '김춘추가 고구려에서 거절당했다. 이제 당을 바라보기 시작했다.' },
+        { nation: '백제', text: '대야성 승리로 자신감에 차 있다. 신라가 어디로 향하는지 모른다.' }
+      ]
+    },
+    {
+      year: '645년',
+      title: '안시성, 성주의 선택',
+      desc: '당 태종이 직접 대군을 이끌고 쳐들어왔다. 요동성, 백암성이 잇달아 함락됐다. 이제 안시성만 남았다. 성주가 결사 항전을 선언했다. 당 태종은 안시성을 우회해 평양으로 직접 갈 수도 있다.',
+      choices: [
+        '안시성에서 끝까지 버틴다. 성을 사수한다',
+        '안시성을 버리고 평양 방어에 집중한다',
+        '당과 협상한다. 일부 영토를 내주고 전쟁을 끝낸다'
+      ],
+      res: [
+        '안시성이 88일을 버텼다. 당 태종은 결국 철군했다. 고구려는 외부의 적을 막아냈다. 하지만 이 승리가 오히려 함정이었다.',
+        '안시성을 포기하고 평양 방어에 집중했다. 요동 일부를 잃었지만 평양은 지켰다.',
+        '당과 협상했다. 일부 영토를 내줬다. 전쟁은 끝났지만 당의 야심도 끝나지 않았다.'
+      ],
+      hist: '안시성은 88일간 버텼다. 당 태종은 결국 철군했다. 고구려는 외부의 적은 막아냈다. 하지만 나라 안이 얼마나 위험한지 아무도 몰랐다.',
+      cross: null,
+      others: [
+        { nation: '신라', text: '당이 고구려 공격에 실패했다는 걸 확인했다. 다른 방법을 찾기 시작했다.' },
+        { nation: '백제', text: '고구려가 당을 막아주는 동안 신라 공세를 계속했다.' }
+      ]
+    },
+    {
+      year: '666년',
+      title: '연개소문 사후, 아들들의 선택',
+      desc: '연개소문이 죽었다. 장남 남생이 막리지 자리를 이어받았다. 그런데 동생 남건·남산이 반란을 일으켰다. 남생은 당에 구원을 요청했다. 고구려를 이기지 못했던 당이 이제 고구려 내부에서 길을 얻었다. 밖에서는 신라·당 연합군이 압박하고 있다.',
+      choices: [
+        '남생이 당과 손잡는다. 동생들을 제압하고 권력을 지킨다',
+        '형제가 화해한다. 내분을 수습하고 외부의 적에 함께 맞선다',
+        '보장왕이 직접 나서 형제 갈등을 중재한다'
+      ],
+      res: [
+        '남생이 당에 투항했다. 당은 남생을 앞세워 고구려를 공격했다. 안시성을 이기지 못했던 당이 결국 고구려 내부의 분열로 668년 평양성을 함락시켰다.',
+        '형제가 화해했다. 내분이 수습됐다. 외부의 적에 함께 맞설 수 있었다.',
+        '보장왕이 중재에 나섰다. 갈등이 일시적으로 봉합됐다. 하지만 근본 문제는 해결되지 않았다.'
+      ],
+      hist: '남생은 당에 투항했다. 당은 남생을 앞세워 고구려를 공격했다. 668년 평양성이 함락됐다.',
+      cross: null,
+      others: [
+        { nation: '신라', text: '백제를 멸망시킨 뒤 고구려 공격을 준비하고 있다.' },
+        { nation: '백제 부흥군', text: '663년 백강 전투에서 패배하며 사실상 소멸했다.' }
+      ]
+    },
+    {
+      year: '668~698년',
+      title: '멸망 이후, 우리는 어디로 갈 것인가',
+      desc: '평양성이 함락됐다. 당은 안동도호부를 설치하고 고구려 땅을 직접 지배하려 한다. 검모잠이 부흥운동을 일으켜 안승을 왕으로 추대했다. 신라는 안승을 보덕국 왕으로 인정하며 손을 내밀었다. 한편 만주에는 아직 당의 손이 미치지 못한 땅이 있다.',
+      choices: [
+        '신라와 손잡는다. 당을 몰아내는 게 먼저다',
+        '만주로 간다. 당의 지배가 미치지 않는 곳에서 나라를 다시 세운다',
+        '당에 협력한다. 살아남는 것이 먼저다'
+      ],
+      res: [
+        '신라와 연합했다. 나당전쟁에서 당에 함께 맞섰다. 고구려 유민이 신라의 당 축출을 도왔다.',
+        '만주로 향했다. 대조영이 고구려 유민과 말갈족을 이끌고 698년 발해를 건국했다. 고구려의 불씨가 이어졌다.',
+        '당에 협력했다. 살아남았지만 고구려라는 나라는 사라졌다.'
+      ],
+      hist: '검모잠·안승의 부흥군은 신라와 연합해 나당전쟁에서 당에 맞섰다. 한편 대조영은 698년 발해를 건국했다. 고구려의 불씨는 두 갈래로 이어졌다.',
+      cross: '668',
+      others: [
+        { nation: '신라', text: '고구려 부흥세력과 함께 당을 몰아냈다. 676년 매소성·기벌포에서 당을 축출했다.' },
+        { nation: '백제 유민', text: '일부는 신라에 흡수되고 일부는 일본으로 건너갔다.' }
+      ]
+    }
+  ]
+};
+
+const ENDINGS = {
+  sr: {
+    emoji: '🌾',
+    title: '통일의 길을 걸었다',
+    desc: '신라는 살아남았다. 외세를 끌어들였다는 비판을 받지만, 대야성을 잃고 고구려에 거절당한 나라가 택할 수 있는 길은 많지 않았다. 나당연합은 도박이었다. 그 도박이 성공한 뒤에도 신라는 당을 몰아내야 했다. 통일은 한 번의 선택이 아니라 수십 년의 선택들이 쌓인 결과였다.',
+    cf: '648년 김춘추가 당을 거절했다면? 신라는 백제와 고구려의 협공 속에 무너졌을 가능성이 높다. 하지만 당을 받아들인 결과 676년까지 당을 몰아내는 또 다른 전쟁을 치러야 했다. 외세를 이용한다는 것은 그 외세와도 싸울 준비를 해야 한다는 뜻이었다.',
+    disc: [
+      '내 선택 중 신라의 통일에 가장 결정적이었다고 생각하는 순간은 언제였나? 왜 그 장면을 골랐나?',
+      '신라의 선택은 현명했을까, 아니면 운이 좋았을까?'
+    ],
+    keyTurnName: '4턴 — 나당연합 체결'
+  },
+  bj: {
+    emoji: '⛵',
+    title: '너무 이겼기에 졌다',
+    desc: '백제는 강했다. 대야성에서 이겼고, 신라를 절벽 끝으로 몰았다. 그런데 그 승리가 신라를 당으로 밀어붙였다. 성충의 경고를 들었다면 달라졌을까. 탄현과 기벌포를 지켰다면 달라졌을까. 역사는 알 수 없지만, 백제는 알면서도 막지 못했다.',
+    cf: '성충의 말을 들었다면? 탄현과 기벌포를 막았다면 나당연합군의 진격을 늦출 수 있었다. 하지만 신라와 당의 연합 자체를 막지 못하는 한 시간을 버는 것에 불과했을 수 있다. 백제의 진짜 패인은 대야성 이후 신라가 당으로 향하는 걸 알아채지 못한 것이었다.',
+    disc: [
+      '내 선택 중 백제의 멸망을 가장 앞당긴 순간은 언제였나? 그 선택이 불가피했을까?',
+      '백제는 너무 이겼기 때문에 졌다는 말에 동의할 수 있을까?'
+    ],
+    keyTurnName: '5턴 — 성충의 경고 묵살'
+  },
+  gg: {
+    emoji: '🏹',
+    title: '강함이 고립을 불렀다',
+    desc: '고구려는 수나라 100만을 막았고 당 태종도 돌려보냈다. 동북아시아 최강이었다. 그런데 연개소문의 아들들이 권력을 다투는 사이 평양성이 무너졌다. 외부의 적은 이겼는데 내부에서 졌다. 하지만 끝이 아니었다. 유민들은 신라와 함께 당을 몰아냈고, 만주에서 발해를 세웠다.',
+    cf: '연개소문이 642년 김춘추의 요청을 들어줬다면? 신라가 당 대신 고구려에 의존했을 것이다. 나당연합은 없었을 수도 있다. 하지만 연개소문의 강경 노선이 없었다면 안시성 승리도 없었을지 모른다. 강함이 동시에 고립을 불렀다.',
+    disc: [
+      '내 선택 중 고구려의 멸망을 가장 앞당긴 순간은 언제였나? 외부 요인과 내부 요인 중 어느 쪽이 더 결정적이었나?',
+      '고구려는 멸망했지만 발해로 이어졌다. 나라가 멸망한다는 것은 무엇을 의미할까?'
+    ],
+    keyTurnName: '4턴 — 김춘추 거절'
+  }
+};
+
+// ───────── 게임 로직 ─────────
+
+let state = {};
+
+function startGame(nation) {
+  const nd = NATIONS[nation];
+  state = {
+    nation,
+    turn: 0,
+    maxTurns: 7,
+    log: [],
+    selectedDecisive: null
+  };
+
+  document.getElementById('gNation').textContent = nd.name;
+  document.getElementById('gNation').style.color = nd.color;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('game').classList.add('active');
+  document.getElementById('logList').innerHTML = '';
+
+  renderEvent();
+}
+
+function renderEvent() {
+  if (state.turn >= state.maxTurns) { showEnding(); return; }
+  const ev = EVENTS[state.nation][state.turn];
+  const nd = NATIONS[state.nation];
+
+  // 진행 바
+  document.getElementById('progressFill').style.width = (state.turn / state.maxTurns * 100) + '%';
+
+  // 배지
+  const badge = document.getElementById('evBadge');
+  badge.textContent = nd.name + ' ' + (state.turn + 1) + '번째 선택';
+  badge.style.cssText = `font-size:0.62rem;padding:0.12rem 0.55rem;border-radius:20px;font-weight:700;border:1px solid;color:${nd.color};border-color:${nd.color};background:${nd.color}18`;
+
+  document.getElementById('gEra').textContent = ev.year;
+  document.getElementById('gTurn').textContent = `${state.turn + 1} / ${state.maxTurns}`;
+  document.getElementById('evYear').textContent = ev.year;
+  document.getElementById('evTitle').textContent = ev.title;
+  document.getElementById('evDesc').textContent = ev.desc;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const lbls = ['A', 'B', 'C'];
+  ev.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `
+      <span class="choice-lbl">선택 ${lbls[i]}</span>
+      <span class="choice-txt">${c}</span>
+    `;
+    btn.onclick = () => pick(i);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function pick(idx) {
+  const ev = EVENTS[state.nation][state.turn];
+  const lbls = ['A', 'B', 'C'];
+
+  state.log.push({
+    turn: state.turn + 1,
+    title: ev.title,
+    year: ev.year,
+    choice: lbls[idx],
+    choiceTxt: ev.choices[idx]
+  });
+
+  addLog(state.turn + 1, ev.title, lbls[idx]);
+  showResult(ev, idx);
+}
+
+function showResult(ev, idx) {
+  const lbls = ['A', 'B', 'C'];
+  document.getElementById('popTitle').textContent = ev.title + ' — ' + lbls[idx] + ' 선택';
+  document.getElementById('popRes').textContent = ev.res[idx];
+  document.getElementById('popHist').textContent = ev.hist;
+
+  // 교차 배너
+  const bannerArea = document.getElementById('crossBannerArea');
+  bannerArea.innerHTML = '';
+  if (ev.cross && CROSS_BANNERS[ev.cross]) {
+    const b = CROSS_BANNERS[ev.cross];
+    bannerArea.innerHTML = `
+      <div class="cross-banner">
+        <span class="cross-banner-icon">🔗</span>
+        <div class="cross-banner-text">
+          <span class="cross-banner-title">${b.title}</span>
+          ${b.text}
+        </div>
+      </div>
+    `;
+  }
+
+  // 다른 나라
+  const othersEl = document.getElementById('otherNations');
+  othersEl.innerHTML = '';
+  ev.others.forEach(o => {
+    const row = document.createElement('div');
+    row.className = 'other-nation-row';
+    row.innerHTML = `<span class="other-nation-name">${o.nation}</span><span>${o.text}</span>`;
+    othersEl.appendChild(row);
+  });
+
+  document.getElementById('overlay').classList.add('show');
+}
+
+function nextTurn() {
+  document.getElementById('overlay').classList.remove('show');
+  state.turn++;
+  if (state.turn >= state.maxTurns) showEnding();
+  else renderEvent();
+}
+
+function addLog(turn, title, choice) {
+  const li = document.createElement('li');
+  li.className = 'log-item';
+  li.innerHTML = `<span class="log-t">${turn}턴</span>${title} — ${choice}`;
+  const list = document.getElementById('logList');
+  list.insertBefore(li, list.firstChild);
+}
+
+function showEnding() {
+  const nation = state.nation;
+  const nd = NATIONS[nation];
+  const end = ENDINGS[nation];
+
+  document.getElementById('endEmoji').textContent = end.emoji;
+  document.getElementById('endNation').textContent = nd.name + '의 이야기가 끝났습니다';
+  document.getElementById('endTitle').textContent = end.title;
+  document.getElementById('endDesc').textContent = end.desc;
+  document.getElementById('cfText').textContent = end.cf;
+
+  // 결정적 순간 선택지 구성
+  const dcTurns = document.getElementById('dcTurns');
+  dcTurns.innerHTML = '';
+  state.log.forEach((entry, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'dc-turn-btn';
+    btn.dataset.idx = i;
+    btn.innerHTML = `
+      <span class="dc-turn-num">${entry.turn}턴 · ${entry.year}</span>
+      <span>${entry.title} — ${entry.choice}</span>
+    `;
+    btn.onclick = () => selectDecisive(i, btn);
+    dcTurns.appendChild(btn);
+  });
+
+  // 토론 질문
+  const discEl = document.getElementById('discQuestions');
+  discEl.innerHTML = '';
+  end.disc.forEach(q => {
+    const div = document.createElement('div');
+    div.className = 'disc-q';
+    div.textContent = q;
+    discEl.appendChild(div);
+  });
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('ending').classList.add('active');
+
+  // 진행 바 100%
+  document.getElementById('progressFill').style.width = '100%';
+}
+
+function selectDecisive(idx, btn) {
+  document.querySelectorAll('.dc-turn-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state.selectedDecisive = idx;
+  document.getElementById('dcConfirmBtn').classList.add('show');
+  document.getElementById('dcResult').classList.remove('show');
+}
+
+function confirmDecisive() {
+  const nation = state.nation;
+  const nd = NATIONS[nation];
+  const end = ENDINGS[nation];
+  const keyTurn = NATIONS[nation].keyTurn;
+  const selected = state.selectedDecisive;
+  const entry = state.log[selected];
+
+  const resultEl = document.getElementById('dcResult');
+  const resultText = document.getElementById('dcResultText');
+
+  resultEl.classList.add('show');
+
+  if (selected === keyTurn) {
+    resultText.innerHTML = `<span class="dc-match">역사가들도 같은 장면을 주목합니다.</span><br><br>
+    ${entry.title}은 ${end.keyTurnName}으로 꼽히는 결정적 분기점이었습니다. 왜 이 순간이 결정적이었는지 친구들과 이야기해봐요.`;
+  } else {
+    resultText.innerHTML = `흥미로운 선택이에요. 역사가들은 <span class="dc-diff">${end.keyTurnName}</span>을 더 결정적으로 봤습니다.<br><br>
+    당신의 판단과 왜 다를까요? 어느 쪽이 맞을까요?`;
+  }
+}
+
+function restart() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('intro').classList.add('active');
+}
+</script>
+</body>
+</html>
